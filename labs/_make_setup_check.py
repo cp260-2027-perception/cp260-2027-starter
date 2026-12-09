@@ -1,0 +1,129 @@
+"""Writes labs/00-setup-check.ipynb. Kept so the notebook can be regenerated; students can ignore it."""
+
+import json
+from pathlib import Path
+
+
+def md(text):
+    return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n")}
+
+
+def code(text):
+    return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
+            "source": text.strip("\n")}
+
+
+cells = [
+    md("""
+# Lab 0: setup check
+
+This notebook checks that your course environment works and that your laptop can get data from your phone. Run the cells in order (Shift+Enter). If a cell fails, the message says what to fix; if you're stuck, ask on the course page.
+"""),
+    md("## 1. The environment"),
+    code("""
+import importlib
+import sys
+
+print("Python", sys.version.split()[0], "at", sys.executable)
+ok = True
+for name in ["numpy", "scipy", "pandas", "matplotlib", "sklearn", "filterpy", "skimage",
+             "cv2", "open3d", "requests", "perception_kit"]:
+    try:
+        mod = importlib.import_module(name)
+        print(f"  ok   {name:15} {getattr(mod, '__version__', '')}")
+    except Exception as e:
+        ok = False
+        print(f"  FAIL {name:15} {type(e).__name__}: {e}")
+
+if "cp260" not in sys.executable:
+    print("\\nThis kernel is not the cp260 environment. Start JupyterLab from it:"
+          "  conda activate cp260  then  jupyter lab")
+print("\\nAll good." if ok else "\\nSome packages are missing: conda env update -f environment.yml --prune")
+"""),
+    md("""
+## 2. Your laptop's address
+
+Your phone needs this address when it sends data to the laptop (Sensor Logger, part 4). Phone and laptop must be on the same network. If campus Wi-Fi doesn't let them reach each other, turn on your phone's hotspot and connect the laptop to it.
+"""),
+    code("""
+from perception_kit.phone import laptop_ip
+
+print("Laptop address:", laptop_ip())
+"""),
+    md("""
+## 3. Pull data from phyphox
+
+1. Install **phyphox** on your phone (Play Store or App Store).
+2. Open the experiment **Acceleration with g**.
+3. In its menu (⋮), turn on **Allow remote access**. phyphox shows an address like `http://192.168.1.23:8080`.
+4. Type that address below and run the cell. While it records for 5 seconds, move the phone.
+"""),
+    code("""
+from perception_kit.phone import Phyphox
+
+PHONE = "192.168.1.23:8080"   # <- the address phyphox shows
+
+phone = Phyphox(PHONE)
+print("Experiment:", phone.config().get("title"))
+print("Buffers:", phone.buffers())
+acc = phone.record(5)
+acc.head()
+"""),
+    code("""
+import matplotlib.pyplot as plt
+
+t = acc["acc_time"]
+fig, ax = plt.subplots(figsize=(8, 3))
+for col in ["accX", "accY", "accZ"]:
+    if col in acc:
+        ax.plot(t, acc[col], label=col)
+ax.set_xlabel("time (s)")
+ax.set_ylabel("acceleration (m/s²)")
+ax.legend()
+plt.show()
+"""),
+    md("""
+## 4. Or: let the phone send data (Sensor Logger)
+
+1. Install **Sensor Logger** on your phone.
+2. Run the next cell; it prints an address like `http://192.168.1.10:8000/data`.
+3. In Sensor Logger: *Settings → Data Streaming → HTTP Push*, turn it on and paste the address.
+4. Turn on the Accelerometer, press *Start Recording* for a few seconds, then *Stop*.
+5. Run the cell after next. On Windows, allow Python through the firewall if asked.
+"""),
+    code("""
+from perception_kit.phone import SensorLoggerReceiver
+
+rx = SensorLoggerReceiver(port=8000).start()
+print("In Sensor Logger, push to:", rx.url)
+"""),
+    code("""
+frames = rx.frames()
+print({name: len(df) for name, df in frames.items()})
+rx.stop()
+frames.get("accelerometer", next(iter(frames.values()), None))
+"""),
+    md("""
+## 5. Save your work to GitHub
+
+In the Git panel on the left: stage this notebook, write a message such as "Lab 0 works", commit, and push. Run `nbstripout --install` once in this folder first, so plots and outputs stay out of your commits.
+"""),
+]
+
+nb = {
+    "cells": cells,
+    "metadata": {
+        "kernelspec": {"display_name": "Python 3 (ipykernel)", "language": "python",
+                       "name": "python3"},
+        "language_info": {"name": "python"},
+    },
+    "nbformat": 4,
+    "nbformat_minor": 5,
+}
+# Cell ids, required by nbformat 4.5.
+for i, c in enumerate(nb["cells"]):
+    c["id"] = f"setup-{i:02d}"
+
+out = Path(__file__).with_name("00-setup-check.ipynb")
+out.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+print("wrote", out)

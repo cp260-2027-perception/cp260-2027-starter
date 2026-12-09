@@ -1,0 +1,113 @@
+# CP260: Perception (2027)
+
+Your repository for the course. You'll do the labs here, record data with your phone, and, over the term, turn your lab code into a Python package in `src/` that someone else could install and use.
+
+| Folder | What goes in it |
+|---|---|
+| `labs/` | Lab notebooks. Start with `00-setup-check.ipynb` |
+| `src/perception_kit/` | Your package: code you want to reuse moves here from the labs. Rename it once you know what it does |
+| `tests/` | Tests for your package (`pytest`) |
+| `data/` | Small recordings; large ones go in `data/raw/` (see `data/README.md`) |
+| `environment.yml` | The course's Python environment |
+
+## 1. Install the tools (once)
+
+You need **Git**, **Miniforge** (which provides `conda`), and a GitHub account.
+
+**Windows**
+1. Install Miniforge: download `Miniforge3-Windows-x86_64.exe` from https://conda-forge.org/download/ and run it (installing *for just me* is fine).
+2. Open **Miniforge Prompt** from the Start menu. Use it for every command below.
+
+**macOS**
+1. Open Terminal and run `xcode-select --install` (this provides Git).
+2. Download the Miniforge installer for your Mac (Apple silicon or Intel) from https://conda-forge.org/download/ and run it with `bash Miniforge3-*.sh`. Close and reopen Terminal.
+
+**Linux**
+1. Install Git with your package manager (`sudo apt install git` on Ubuntu).
+2. Download `Miniforge3-Linux-x86_64.sh` from https://conda-forge.org/download/, run it with `bash Miniforge3-*.sh`, and reopen the terminal. Ubuntu 22.04 or newer is needed for Open3D.
+
+## 2. Get your repository
+
+1. Accept the GitHub Classroom invitation link from the course page. GitHub creates your own private copy of this repository.
+2. Copy it to your laptop (use your repository's address, shown on its GitHub page under *Code*):
+
+   ```bash
+   git clone https://github.com/cp260-2027-perception/<your-repository>.git
+   cd <your-repository>
+   ```
+
+   If Git asks you to sign in, run `gh auth login` after step 3 and choose *GitHub.com → HTTPS → Login with a web browser*.
+
+## 3. Create the course environment
+
+In the repository's folder:
+
+```bash
+conda env create -f environment.yml
+conda activate cp260
+nbstripout --install
+```
+
+This takes 5–15 minutes and about 3 GB of disk. `nbstripout --install` keeps notebook outputs (plots, printed data) out of your commits, so your history stays readable.
+
+## 4. Start JupyterLab
+
+Every time you work on the course:
+
+```bash
+cd <your-repository>
+conda activate cp260
+jupyter lab
+```
+
+Open `labs/00-setup-check.ipynb` and run it. It checks the environment and gets data from your phone.
+
+## 5. Your phone
+
+Install one or both of these free apps (Android and iPhone):
+
+- **phyphox**: records the accelerometer, gyroscope, magnetometer, light, sound, pressure and GPS. With *Allow remote access* on, a notebook can pull the data over Wi-Fi.
+- **Sensor Logger**: records many sensors at once and can push them to your laptop while recording.
+
+Not every phone has every sensor. phyphox lists what yours has. If a lab needs a sensor your phone lacks, use the sample data the lab provides.
+
+The phone and laptop must be on the same network. If campus Wi-Fi doesn't let them reach each other, turn on your phone's hotspot and connect the laptop to it. On Windows, allow Python through the firewall when asked.
+
+## 6. Saving your work
+
+Commit often, and push at the end of every session. Use the Git panel in JupyterLab (left sidebar), or:
+
+```bash
+git add labs/01-*.ipynb src/
+git commit -m "Lab 1: filter the accelerometer signal"
+git push
+```
+
+Your repository is private: only you and the course staff can see it. Don't copy code from other students' repositories, and don't make yours public before the course ends.
+
+## 7. From labs to software
+
+When a function in a lab is worth keeping (a filter, a calibration, a loader for a recording), move it into `src/perception_kit/`, import it in the lab, and add a test in `tests/`. Run the tests with:
+
+```bash
+pytest
+```
+
+**Optional: pair a notebook with a script.** In JupyterLab, open the command palette (Ctrl+Shift+C) and choose *Pair Notebook with percent Script*. Jupytext then keeps a `.py` copy of the notebook beside it, updated on every save. Commit both: the `.py` file shows readable changes on GitHub, and code is easy to move from it into `src/`.
+
+By the end of the course, `src/` should be a package someone else can install with `pip install git+https://github.com/...`, with a README that explains what it does.
+
+## Keeping the environment up to date
+
+When the course adds a package, pull the change and update:
+
+```bash
+git pull
+conda env update -f environment.yml --prune
+```
+
+## If the installation fails
+
+- Read the last lines of the error and search for them; then ask on the course page, with the error text and your operating system.
+- If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub.
+- If you know Docker, the repository also has a `Dockerfile` with the same environment (see the comments at its top).

@@ -1,0 +1,49 @@
+# The CP260 course environment. Create it from the repository's top folder:
+#
+#     conda env create -f environment.yml
+#     conda activate cp260
+#
+# After changing this file:  conda env update -f environment.yml --prune
+name: cp260
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  - pip
+
+  # JupyterLab and notebook tools
+  - jupyterlab>=4.5,<5
+  - ipykernel
+  - ipywidgets
+  - ipympl              # interactive plots: %matplotlib widget
+  - jupyterlab-git      # the Git panel in JupyterLab
+  - nbstripout          # keeps notebook outputs out of commits
+  - jupytext            # pair a notebook with a .py file: readable diffs, easy moves to src/
+  - git
+  - gh                  # GitHub sign-in from the terminal: gh auth login
+
+  # Numerical work, signals and learning
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - filterpy>=1.4.5     # Kalman and other Bayesian filters
+
+  # Images and video
+  - scikit-image
+  - imageio
+
+  # Talking to the phone
+  - requests
+
+  # Testing and code quality, for your own package in src/
+  - pytest
+  - ruff
+
+  - pip:
+      - opencv-python-headless>=4.10
+      - open3d>=0.19,<0.21     # point clouds and 3D geometry
+      # - jupyterlab-aita       # the AI-TA panel: added once it is on PyPI
+      - -e .                    # your own package, src/perception_kit

@@ -1,0 +1,3 @@
+# Notebook outputs are stripped on commit once you have run, in this folder:
+#     nbstripout --install
+*.ipynb filter=nbstripout

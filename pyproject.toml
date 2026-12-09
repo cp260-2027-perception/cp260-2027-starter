@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# This is your package. Over the course, code you write in the labs moves
+# here, so that by the end it is software someone else can install and use.
+# Rename it when you know what it does (and rename src/perception_kit too).
+name = "perception-kit"
+version = "0.1.0"
+description = "Perception with a smartphone as the sensor"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "requests",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"labs/*" = ["E501"]   # notebooks hold prose and long messages
