@@ -17,7 +17,7 @@ FROM mambaorg/micromamba:2.10.0-ubuntu24.04
 USER root
 # Libraries Open3D and OpenCV load at import time.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgl1 libegl1 libgomp1 libx11-6 \
+ && apt-get install -y --no-install-recommends libgl1 libegl1 libgomp1 libx11-6 libusb-1.0-0 \
  && rm -rf /var/lib/apt/lists/*
 USER $MAMBA_USER
 
