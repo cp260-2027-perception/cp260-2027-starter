@@ -45,10 +45,13 @@ In the repository's folder:
 ```bash
 conda env create -f environment.yml
 conda activate cp260
+python -m ipykernel install --user --name cp260 --display-name "CP260 (2027)"
 nbstripout --install
 ```
 
-This takes 5–15 minutes and about 3 GB of disk. `nbstripout --install` keeps notebook outputs (plots, printed data) out of your commits, so your history stays readable.
+This takes 5–15 minutes and about 3 GB of disk.
+- The `ipykernel` line registers the environment as the **CP260 (2027)** kernel. Course notebooks ask for it by that name, so they run in this environment.
+- `nbstripout --install` keeps notebook outputs (plots, printed data) out of your commits, so your history stays readable.
 
 ## 4. Start JupyterLab
 
@@ -61,6 +64,16 @@ jupyter lab
 ```
 
 Open `labs/00-setup-check.ipynb` and run it. It checks the environment and gets data from your phone.
+
+## 4a. The AI-TA tutor
+
+The environment includes the AI-TA panel for JupyterLab. Download a lab notebook from the course page on AI-TA, put it in `labs/`, and open it. Then open the speech-bubble tab in the right sidebar.
+
+1. **Sign in** once a day: press *Sign in* and approve the link, or paste the connect key from the assignment page.
+2. **Ask** about the question you are working on. The panel follows the cell you are in, and the tutor sees your current answer (unsaved edits too). It gives hints, not answers.
+3. **Submit** from the panel when you are done. Your grade and feedback appear there once they are released.
+
+If the panel says it needs a newer version: `conda activate cp260`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
 
 ## 5. Your phone
 
@@ -109,5 +122,6 @@ conda env update -f environment.yml --prune
 ## If the installation fails
 
 - Read the last lines of the error and search for them; then ask on the course page, with the error text and your operating system.
-- If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub.
+- If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub. It has the same environment and the AI-TA panel.
+- If a notebook says *Kernel not found* or asks you to pick one, choose **CP260 (2027)**. If that isn't in the list, run the `ipykernel` line from step 3 again.
 - If you know Docker, the repository also has a `Dockerfile` with the same environment (see the comments at its top).

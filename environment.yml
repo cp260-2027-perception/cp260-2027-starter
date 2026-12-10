@@ -2,6 +2,7 @@
 #
 #     conda env create -f environment.yml
 #     conda activate cp260
+#     python -m ipykernel install --user --name cp260 --display-name "CP260 (2027)"
 #
 # After changing this file:  conda env update -f environment.yml --prune
 name: cp260
@@ -45,5 +46,5 @@ dependencies:
   - pip:
       - opencv-python-headless>=4.10
       - open3d>=0.19,<0.21     # point clouds and 3D geometry
-      # - jupyterlab-aita       # the AI-TA panel: added once it is on PyPI
+      - jupyterlab-aita>=0.1.0  # the AI-TA tutor panel (right sidebar)
       - -e .                    # your own package, src/perception_kit

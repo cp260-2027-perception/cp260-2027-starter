@@ -27,7 +27,7 @@ import sys
 print("Python", sys.version.split()[0], "at", sys.executable)
 ok = True
 for name in ["numpy", "scipy", "pandas", "matplotlib", "sklearn", "filterpy", "skimage",
-             "cv2", "open3d", "requests", "perception_kit"]:
+             "cv2", "open3d", "requests", "jupyterlab_aita", "perception_kit"]:
     try:
         mod = importlib.import_module(name)
         print(f"  ok   {name:15} {getattr(mod, '__version__', '')}")
@@ -113,8 +113,7 @@ In the Git panel on the left: stage this notebook, write a message such as "Lab 
 nb = {
     "cells": cells,
     "metadata": {
-        "kernelspec": {"display_name": "Python 3 (ipykernel)", "language": "python",
-                       "name": "python3"},
+        "kernelspec": {"display_name": "CP260 (2027)", "language": "python", "name": "cp260"},
         "language_info": {"name": "python"},
     },
     "nbformat": 4,
