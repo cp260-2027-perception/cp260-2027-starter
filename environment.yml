@@ -1,11 +1,11 @@
 # The CP260 course environment. Create it from the repository's top folder:
 #
 #     conda env create -f environment.yml
-#     conda activate cp260
-#     python -m ipykernel install --user --name cp260 --display-name "CP260 (2027)"
+#     conda activate cp260-2027
+#     python -m ipykernel install --user --name cp260-2027 --display-name "CP260 (2027)"
 #
 # After changing this file:  conda env update -f environment.yml --prune
-name: cp260
+name: cp260-2027
 channels:
   - conda-forge
   - nodefaults

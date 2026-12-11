@@ -2,8 +2,8 @@
 # environment.yml as a laptop install. Uses: the shared JupyterHub, checking
 # the repository in CI, and a fallback if a laptop install fails.
 #
-#     docker build -t cp260 .
-#     docker run --rm -p 8888:8888 -v "$PWD":/work cp260
+#     docker build -t cp260-2027 .
+#     docker run --rm -p 8888:8888 -v "$PWD":/work cp260-2027
 #
 # (On Linux, add  --user "$(id -u):$(id -g)"  so saved files belong to you.)
 #
@@ -21,13 +21,13 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 USER $MAMBA_USER
 
-WORKDIR /opt/cp260
+WORKDIR /opt/cp260-2027
 COPY --chown=$MAMBA_USER:$MAMBA_USER environment.yml pyproject.toml README.md ./
 COPY --chown=$MAMBA_USER:$MAMBA_USER src ./src
-RUN micromamba create -y -n cp260 -f environment.yml \
+RUN micromamba create -y -n cp260-2027 -f environment.yml \
  && micromamba clean -a -y
 
-ENV ENV_NAME=cp260
+ENV ENV_NAME=cp260-2027
 # The mounted repository's own package comes first, so edits in src/ are live.
 ENV PYTHONPATH=/work/src
 WORKDIR /work

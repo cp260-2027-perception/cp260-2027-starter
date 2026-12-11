@@ -44,8 +44,8 @@ In the repository's folder:
 
 ```bash
 conda env create -f environment.yml
-conda activate cp260
-python -m ipykernel install --user --name cp260 --display-name "CP260 (2027)"
+conda activate cp260-2027
+python -m ipykernel install --user --name cp260-2027 --display-name "CP260 (2027)"
 nbstripout --install
 ```
 
@@ -59,7 +59,7 @@ Every time you work on the course:
 
 ```bash
 cd <your-repository>
-conda activate cp260
+conda activate cp260-2027
 jupyter lab
 ```
 
@@ -73,7 +73,7 @@ The environment includes the AI-TA panel for JupyterLab. Download a lab notebook
 2. **Ask** about the question you are working on. The panel follows the cell you are in, and the tutor sees your current answer (unsaved edits too). It gives hints, not answers.
 3. **Submit** from the panel when you are done. Your grade and feedback appear there once they are released.
 
-If the panel says it needs a newer version: `conda activate cp260`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
+If the panel says it needs a newer version: `conda activate cp260-2027`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
 
 ## 5. Your phone
 

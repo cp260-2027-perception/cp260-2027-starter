@@ -35,9 +35,9 @@ for name in ["numpy", "scipy", "pandas", "matplotlib", "sklearn", "filterpy", "s
         ok = False
         print(f"  FAIL {name:15} {type(e).__name__}: {e}")
 
-if "cp260" not in sys.executable:
-    print("\\nThis kernel is not the cp260 environment. Start JupyterLab from it:"
-          "  conda activate cp260  then  jupyter lab")
+if "cp260-2027" not in sys.executable:
+    print("\\nThis kernel is not the cp260-2027 environment. Start JupyterLab from it:"
+          "  conda activate cp260-2027  then  jupyter lab")
 print("\\nAll good." if ok else "\\nSome packages are missing: conda env update -f environment.yml --prune")
 """),
     md("""
@@ -113,7 +113,7 @@ In the Git panel on the left: stage this notebook, write a message such as "Lab 
 nb = {
     "cells": cells,
     "metadata": {
-        "kernelspec": {"display_name": "CP260 (2027)", "language": "python", "name": "cp260"},
+        "kernelspec": {"display_name": "CP260 (2027)", "language": "python", "name": "cp260-2027"},
         "language_info": {"name": "python"},
     },
     "nbformat": 4,
