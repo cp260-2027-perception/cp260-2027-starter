@@ -123,5 +123,6 @@ conda env update -f environment.yml --prune
 
 - Read the last lines of the error and search for them; then ask on the course page, with the error text and your operating system.
 - If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub. It has the same environment and the AI-TA panel.
+- `CondaValueError: prefix already exists`: the `cp260-2027` environment is already there, perhaps from an earlier attempt that stopped halfway. Bring it up to date instead: `conda env update -f environment.yml --prune`. To start from scratch, remove it first: `conda env remove -n cp260-2027`.
 - If a notebook says *Kernel not found* or asks you to pick one, choose **CP260 (2027)**. If that isn't in the list, run the `ipykernel` line from step 3 again.
 - If you know Docker, the repository also has a `Dockerfile` with the same environment (see the comments at its top).
