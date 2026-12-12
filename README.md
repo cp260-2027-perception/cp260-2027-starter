@@ -123,6 +123,7 @@ conda env update -f environment.yml --prune
 
 - Read the last lines of the error and search for them; then ask on the course page, with the error text and your operating system.
 - If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub. It has the same environment and the AI-TA panel.
+- `Found conflicts! Looking for incompatible packages` or `UnsatisfiableError`: the `conda` you are running is not Miniforge's, usually an older Anaconda or Miniconda. Run `conda info` and check two lines: *base environment* should be a `miniforge3` folder, and *platform* should be `osx-arm64` on an Apple-silicon Mac (M1 and later; `osx-64` there means an Intel conda running under Rosetta). If either is wrong, install Miniforge as in step 1, open a new terminal, and create the environment again. Your other conda can stay; the new terminal uses Miniforge.
 - `CondaValueError: prefix already exists`: the `cp260-2027` environment is already there, perhaps from an earlier attempt that stopped halfway. Bring it up to date instead: `conda env update -f environment.yml --prune`. To start from scratch, remove it first: `conda env remove -n cp260-2027`.
 - If a notebook says *Kernel not found* or asks you to pick one, choose **CP260 (2027)**. If that isn't in the list, run the `ipykernel` line from step 3 again.
 - If you know Docker, the repository also has a `Dockerfile` with the same environment (see the comments at its top).
