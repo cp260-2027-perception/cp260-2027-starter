@@ -78,6 +78,25 @@ The environment includes the AI-TA panel for JupyterLab. Download a lab notebook
 
 If the panel says it needs a newer version: `conda activate cp260-2027`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
 
+## 4b. Or: VS Code
+
+The labs also run in VS Code, if you prefer it to JupyterLab.
+
+1. Install the **Python** and **Jupyter** extensions (from Microsoft) in VS Code.
+2. *File → Open Folder…* and open your repository.
+3. Open a notebook, press **Select Kernel** (top right), choose *Python Environments*, then **cp260-2027**. If it isn't listed, run *Python: Select Interpreter* from the command palette (Ctrl+Shift+P, or Cmd+Shift+P on a Mac) and pick the `cp260-2027` environment.
+
+**The tutor.** The side panel from section 4a is for JupyterLab only. In VS Code, open the tutor inside the notebook instead: add a cell at the top of a lab you downloaded from AI-TA and run
+
+```python
+import aita
+aita.panel()
+```
+
+It signs in, chats about each question, submits, and shows your grade and feedback, like the JupyterLab panel. It reads the saved notebook, so **save (Ctrl+S, or Cmd+S) before you ask**.
+
+**Git.** Use VS Code's *Source Control* view (the branch icon on the left) instead of JupyterLab's Git panel: press **+** next to a file to stage it, type a message, press **Commit**, then **Sync Changes** to push.
+
 ## 5. Your phone
 
 Install one or more of these free apps. phyphox and Sensor Logger work on Android and iPhone:
