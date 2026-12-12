@@ -1,0 +1,16 @@
+# Course settings for JupyterLab, installed into the environment by
+# environment.yml. Not part of your package; you can ignore this folder.
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cp260-2027-settings"
+version = "1.0.0"
+description = "JupyterLab settings for the CP260 (2027) environment"
+
+[tool.setuptools]
+packages = []
+
+[tool.setuptools.data-files]
+"share/jupyter/lab/settings/overrides.d" = ["cp260-2027.json"]

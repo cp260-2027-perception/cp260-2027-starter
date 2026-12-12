@@ -1,0 +1,5 @@
+{
+  "@jupyterlab/git:plugin": {
+    "clearOutputsBeforeCommit": false
+  }
+}

@@ -9,6 +9,7 @@ Your repository for the course. You'll do the labs here, record data with your p
 | `tests/` | Tests for your package (`pytest`) |
 | `data/` | Small recordings; large ones go in `data/raw/` (see `data/README.md`) |
 | `environment.yml` | The course's Python environment |
+| `course-settings/` | JupyterLab settings for the course, installed with the environment. Leave it as it is |
 
 ## 1. Install the tools (once)
 
@@ -74,7 +75,7 @@ The environment includes the AI-TA panel for JupyterLab. Download a lab notebook
 
 1. **Sign in** once a day: press *Sign in* and approve the link, or paste the connect key from the assignment page.
 2. **Ask** about the question you are working on. The panel follows the cell you are in, and the tutor sees your current answer (unsaved edits too). It gives hints, not answers.
-3. **Submit** from the panel when you are done. Your grade and feedback appear there once they are released.
+3. **Submit** from the panel when you are done. Your answers go to the AI-TA server, which grades them; your grade and feedback appear in the panel once they are released. Submitting is the only way to hand in a lab: committing to GitHub (section 6) doesn't submit anything.
 
 If the panel says it needs a newer version: `conda activate cp260-2027`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
 
@@ -115,11 +116,14 @@ The phone and laptop must be on the same network. If campus Wi-Fi doesn't let th
 
 Your repository is already connected to GitHub: you cloned it in step 2, and the folder JupyterLab opens in is that repository. Work on the `main` branch; you don't need to create a branch.
 
+**Committing is not submitting.** GitHub keeps your work safe and shows your progress; AI-TA grades only what you submit from its panel (section 4a). Do both: submit each lab from the panel by its deadline, and commit and push as you go.
+
 Commit often, and push at the end of every session. In JupyterLab's Git panel (the Git icon in the left sidebar):
 
 1. Under *Changed*, press **+** next to each file you want to save (or **+** on the *Changed* heading for all of them). They move to *Staged*.
 2. Type a short summary at the bottom, such as "Lab 1: filter the accelerometer signal", and press **Commit**.
    **Commit** stays grey until there is at least one file under *Staged* and a summary. Save the notebook first (Ctrl+S, or Cmd+S on a Mac): the panel lists saved changes only. Only running cells doesn't count as a change, because outputs are left out of commits (section 3); edit something, such as a cell you wrote, for the notebook to appear under *Changed*.
+   If a window says *Notebook outputs detected*, choose **Keep Outputs & Commit**. Outputs stay out of the commit anyway (nbstripout, section 3); *Clean & Commit* would also erase them from your open notebook. The course environment turns this question off; you only see it in an environment created before that change (fix: `pip install ./course-settings`, then restart JupyterLab).
 3. Press the **push** button (the cloud with an up arrow) at the top of the panel. The first push may ask you to sign in; if it fails, run `gh auth login` in a terminal once, then push again.
 
 The same from a terminal:

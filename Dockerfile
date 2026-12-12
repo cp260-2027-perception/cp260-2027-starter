@@ -24,6 +24,7 @@ USER $MAMBA_USER
 WORKDIR /opt/cp260-2027
 COPY --chown=$MAMBA_USER:$MAMBA_USER environment.yml pyproject.toml README.md ./
 COPY --chown=$MAMBA_USER:$MAMBA_USER src ./src
+COPY --chown=$MAMBA_USER:$MAMBA_USER course-settings ./course-settings
 RUN micromamba create -y -n cp260-2027 -f environment.yml \
  && micromamba clean -a -y
 
