@@ -38,6 +38,7 @@ dependencies:
 
   # Talking to the phone
   - requests
+  - websocket-client  # SensorServer streams over a WebSocket
 
   # Testing and code quality, for your own package in src/
   - pytest

@@ -77,10 +77,13 @@ If the panel says it needs a newer version: `conda activate cp260-2027`, then `p
 
 ## 5. Your phone
 
-Install one or both of these free apps (Android and iPhone):
+Install one or more of these free apps. phyphox and Sensor Logger work on Android and iPhone:
 
 - **phyphox**: records the accelerometer, gyroscope, magnetometer, light, sound, pressure and GPS. With *Allow remote access* on, a notebook can pull the data over Wi-Fi.
 - **Sensor Logger**: records many sensors at once and can push them to your laptop while recording.
+- **SensorServer** (Android only): free and open source, with no paid features. It streams any sensor to your laptop at the rate you choose. It is not on the Play Store: install it from [F-Droid](https://f-droid.org/packages/github.umer0586.sensorserver/) or its [GitHub releases](https://github.com/umer0586/SensorServer/releases).
+
+Some Sensor Logger settings, such as the sampling rate, need its paid subscription. You don't need them for this course: phyphox and SensorServer are free.
 
 Not every phone has every sensor. phyphox lists what yours has. If a lab needs a sensor your phone lacks, use the sample data the lab provides.
 

@@ -1,14 +1,24 @@
-"""Tests for perception_kit.phone, with a fake phyphox and a fake Sensor Logger."""
+"""Tests for perception_kit.phone, with fakes of phyphox, Sensor Logger and SensorServer."""
 
+import base64
+import hashlib
 import json
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qsl, urlparse
+from urllib.parse import parse_qs, parse_qsl, urlparse
 
 import pytest
 import requests
 
-from perception_kit.phone import Phyphox, PhyphoxError, SensorLoggerReceiver, laptop_ip
+from perception_kit.phone import (
+    Phyphox,
+    PhyphoxError,
+    SensorLoggerReceiver,
+    SensorServer,
+    SensorServerError,
+    laptop_ip,
+)
 
 
 class FakePhyphox:
@@ -122,3 +132,85 @@ def test_sensor_logger_receiver_groups_by_sensor():
 
 def test_laptop_ip_is_an_address():
     assert laptop_ip().count(".") == 3
+
+
+class FakeSensorServer:
+    """A minimal WebSocket server that answers like the SensorServer app."""
+
+    def __init__(self):
+        self.paths = []
+        self.sock = socket.socket()
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen()
+        self.address = f"127.0.0.1:{self.sock.getsockname()[1]}"
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def _accept(self):
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._serve, args=(conn,), daemon=True).start()
+
+    def _serve(self, conn):
+        request = b""
+        while b"\r\n\r\n" not in request:
+            request += conn.recv(4096)
+        lines = request.decode().split("\r\n")
+        path = lines[0].split()[1]
+        self.paths.append(path)
+        key = next(ln.split(":", 1)[1].strip() for ln in lines
+                   if ln.lower().startswith("sec-websocket-key"))
+        accept = base64.b64encode(hashlib.sha1(
+            (key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+        conn.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                      f"Connection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n").encode())
+        u = urlparse(path)
+        if u.path == "/sensors/connect":
+            types = json.loads(parse_qs(u.query)["types"][0])
+            msgs = [{"type": types[0], "timestamp": 2_000_000_000, "accuracy": 3,
+                     "values": [2.0, 0.0, 9.8]},
+                    {"type": types[0], "timestamp": 1_000_000_000, "accuracy": 3,
+                     "values": [1.0, 0.0, 9.8]},
+                    {"type": types[1], "timestamp": 1_500_000_000, "accuracy": 3,
+                     "values": [0.1, 0.2, 0.3, 0.4]}]
+        else:
+            msgs = [{"latitude": 13.0, "longitude": 77.5, "altitude": 900.0,
+                     "time": 1_700_000_000_000}]
+        for m in msgs + ["not json"]:
+            raw = (m if isinstance(m, str) else json.dumps(m)).encode()
+            conn.sendall(bytes([0x81, len(raw)]) + raw)   # one unmasked text frame
+        try:
+            conn.recv(1024)   # hold the connection until the client closes it
+        except OSError:
+            pass
+        conn.close()
+
+    def close(self):
+        self.sock.close()
+
+
+def test_sensor_server_streams_sensors_and_gps():
+    fake = FakeSensorServer()
+    try:
+        phone = SensorServer(f"ws://{fake.address}/",
+                             ["accelerometer", "android.sensor.rotation_vector", "gps"])
+        frames = phone.record(0.5)
+    finally:
+        fake.close()
+
+    assert any('"android.sensor.accelerometer"' in p.replace("%22", '"')
+               for p in fake.paths)
+    assert "/gps" in fake.paths
+    acc = frames["accelerometer"]
+    assert acc["x"].tolist() == [1.0, 2.0]                # sorted by time
+    assert acc["t"].tolist() == [0.0, 1.0]
+    assert acc["accuracy"].iloc[0] == 3
+    assert frames["rotation_vector"]["w"].iloc[0] == 0.4
+    assert frames["gps"]["latitude"].iloc[0] == 13.0
+
+
+def test_sensor_server_unreachable_says_what_to_check():
+    with pytest.raises(SensorServerError, match="press Start"):
+        SensorServer("127.0.0.1:9", timeout=0.5).start()

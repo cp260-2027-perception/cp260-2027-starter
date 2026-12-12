@@ -49,7 +49,7 @@ print("\\nAll good." if ok else "\\nSome packages are missing: conda env update 
     md("""
 ## 2. Your laptop's address
 
-Your phone needs this address when it sends data to the laptop (Sensor Logger, part 4). Phone and laptop must be on the same network. If campus Wi-Fi doesn't let them reach each other, turn on your phone's hotspot and connect the laptop to it.
+Your phone needs this address when it sends data to the laptop (Sensor Logger, part 4). SensorServer, part 5, works the other way round: the laptop connects to the phone. Phone and laptop must be on the same network. If campus Wi-Fi doesn't let them reach each other, turn on your phone's hotspot and connect the laptop to it.
 """),
     code("""
 from perception_kit.phone import laptop_ip
@@ -110,7 +110,42 @@ rx.stop()
 frames.get("accelerometer", next(iter(frames.values()), None))
 """),
     md("""
-## 5. Save your work to GitHub
+## 5. Or: stream from SensorServer (Android only)
+
+SensorServer is free and open source, with no paid features: you choose the sampling rate, and the laptop gets every reading as the phone takes it. It is not on the Play Store; install it from F-Droid or from its GitHub releases (https://github.com/umer0586/SensorServer/releases). iPhone users: use phyphox or Sensor Logger.
+
+1. Open SensorServer and press **Start**. It shows an address like `ws://192.168.1.23:8080`.
+2. Its *Available Sensors* tab lists your phone's sensors. The names below are the usual ones.
+3. Type the address below and run the cell. While it records for 5 seconds, move the phone.
+"""),
+    code("""
+from perception_kit.phone import SensorServer
+
+ADDRESS = "192.168.1.23:8080"   # <- the address SensorServer shows
+
+phone = SensorServer(ADDRESS, ["accelerometer", "gyroscope"])
+frames = phone.record(5)
+for name, df in frames.items():
+    seconds = df["t"].iloc[-1]
+    rate = f", {(len(df) - 1) / seconds:.0f} per second" if seconds > 0 else ""
+    print(f"{name}: {len(df)} readings{rate}")
+frames["accelerometer"].head()
+"""),
+    code("""
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(len(frames), 1, figsize=(8, 2.5 * len(frames)), sharex=True, squeeze=False)
+for ax, (name, df) in zip(axes[:, 0], frames.items(), strict=True):
+    for col in ["x", "y", "z"]:
+        ax.plot(df["t"], df[col], label=col)
+    ax.set_title(name)
+    ax.legend()
+axes[-1, 0].set_xlabel("time (s)")
+plt.tight_layout()
+plt.show()
+"""),
+    md("""
+## 6. Save your work to GitHub
 
 In the Git panel on the left: stage this notebook, write a message such as "Lab 0 works", commit, and push. Run `nbstripout --install` once in this folder first, so plots and outputs stay out of your commits.
 """),

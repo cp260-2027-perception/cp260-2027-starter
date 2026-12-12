@@ -20,6 +20,14 @@ Two apps, both free on Android and iPhone:
       frames = rx.frames()          # {"accelerometer": DataFrame, ...}
       rx.stop()
 
+* **SensorServer** (Android only, free and open source, from F-Droid or
+  https://github.com/umer0586/SensorServer). The phone runs a WebSocket server
+  and streams every reading, at the rate you ask for. Press *Start* in the app;
+  it shows an address like ``ws://192.168.1.23:8080``::
+
+      phone = SensorServer("192.168.1.23:8080", ["accelerometer", "gyroscope"])
+      frames = phone.record(5)      # {"accelerometer": DataFrame, ...}
+
 The phone and the laptop must be on the same network. Campus Wi-Fi often stops
 devices from reaching each other; then turn on the phone's hotspot and join it
 from the laptop. On Windows, allow Python through the firewall when asked.
@@ -36,6 +44,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pandas as pd
 import requests
+import websocket  # the websocket-client package
 
 
 def laptop_ip() -> str:
@@ -218,5 +227,195 @@ class SensorLoggerReceiver:
         for name, r in rows.items():
             df = pd.DataFrame(r).sort_values("time_ns").reset_index(drop=True)
             df.insert(0, "t", (df["time_ns"] - df["time_ns"].iloc[0]) / 1e9)
+            out[name] = df
+        return out
+
+
+# -------------------------------------------------------------------- SensorServer
+
+# Names for the values of common sensors; others get v0, v1, ...
+_AXES = {
+    "accelerometer": ["x", "y", "z"],
+    "gyroscope": ["x", "y", "z"],
+    "magnetic_field": ["x", "y", "z"],
+    "gravity": ["x", "y", "z"],
+    "linear_acceleration": ["x", "y", "z"],
+    "rotation_vector": ["x", "y", "z", "w", "heading_accuracy"],
+    "game_rotation_vector": ["x", "y", "z", "w"],
+    "light": ["lux"],
+    "pressure": ["hpa"],
+    "proximity": ["cm"],
+}
+
+
+def _short(sensor_type: str) -> str:
+    return sensor_type.removeprefix("android.sensor.")
+
+
+def _full(name: str) -> str:
+    return name if "." in name else "android.sensor." + name
+
+
+class SensorServerError(RuntimeError):
+    pass
+
+
+class SensorServer:
+    """Streams sensors from the SensorServer Android app over a WebSocket.
+
+    ``address`` is what the app shows after *Start*, with or without ``ws://``,
+    for example ``"192.168.1.23:8080"``. ``sensors`` are Android sensor types,
+    short (``"accelerometer"``) or full (``"android.sensor.accelerometer"``);
+    the app's *Available Sensors* list shows what your phone has. Add ``"gps"``
+    for location (turn on location access for the app first).
+
+    Set the sampling rate in the app's settings. ``record(seconds)`` returns the
+    data; or ``start()``, do something, then ``frames()`` and ``stop()``.
+    """
+
+    def __init__(self, address: str, sensors=("accelerometer",), timeout: float = 5.0):
+        address = address.strip().rstrip("/")
+        for prefix in ("ws://", "http://"):
+            address = address.removeprefix(prefix)
+        self.url = "ws://" + address
+        if isinstance(sensors, str):
+            sensors = [sensors]
+        self.sensors = [s for s in sensors if s != "gps"]
+        self.gps = "gps" in sensors
+        if not self.sensors and not self.gps:
+            raise ValueError("Name at least one sensor.")
+        self.timeout = timeout
+        self.messages: list[dict] = []   # {"type": ..., plus the app's fields}
+        self.errors: list[str] = []
+        self._lock = threading.Lock()
+        self._sockets: list[websocket.WebSocket] = []
+        self._threads: list[threading.Thread] = []
+        self._running = False
+
+    def _endpoints(self) -> list[tuple[str, str | None]]:
+        out = []
+        if self.sensors:
+            types = json.dumps([_full(s) for s in self.sensors], separators=(",", ":"))
+            out.append((self.url + "/sensors/connect?types=" + requests.utils.quote(types),
+                        None))
+        if self.gps:
+            out.append((self.url + "/gps", "gps"))
+        return out
+
+    def _connect(self, url: str) -> websocket.WebSocket:
+        try:
+            return websocket.create_connection(url, timeout=self.timeout)
+        except (OSError, websocket.WebSocketException) as e:
+            raise SensorServerError(
+                f"Could not reach SensorServer at {self.url} ({e}). Did you press Start "
+                "in the app, is the address right, and are the phone and laptop on the "
+                "same network?"
+            ) from e
+
+    def _listen(self, ws: websocket.WebSocket, kind: str | None) -> None:
+        ws.settimeout(0.5)   # wake up regularly to notice stop()
+        while self._running:
+            try:
+                raw = ws.recv()
+            except websocket.WebSocketTimeoutException:
+                continue
+            except (OSError, websocket.WebSocketException) as e:
+                if self._running:
+                    self.errors.append(f"connection closed: {e}")
+                return
+            try:
+                msg = json.loads(raw)
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if not isinstance(msg, dict):
+                continue
+            msg.setdefault("type", kind or (_full(self.sensors[0]) if self.sensors else ""))
+            with self._lock:
+                self.messages.append(msg)
+
+    def start(self) -> SensorServer:
+        if self._running:
+            return self
+        sockets = []
+        try:
+            for url, kind in self._endpoints():
+                sockets.append((self._connect(url), kind))
+        except SensorServerError:
+            for ws, _ in sockets:
+                ws.close()
+            raise
+        self._running = True
+        for ws, kind in sockets:
+            t = threading.Thread(target=self._listen, args=(ws, kind), daemon=True)
+            t.start()
+            self._sockets.append(ws)
+            self._threads.append(t)
+        return self
+
+    def stop(self) -> None:
+        self._running = False
+        for t in self._threads:
+            t.join(timeout=2)
+        for ws in self._sockets:
+            try:
+                ws.close()
+            except Exception:
+                pass
+        self._sockets, self._threads = [], []
+
+    def clear(self) -> None:
+        with self._lock:
+            self.messages.clear()
+
+    def __enter__(self):
+        return self.start()
+
+    def __exit__(self, *exc):
+        self.stop()
+
+    def record(self, seconds: float) -> dict[str, pd.DataFrame]:
+        """Clear, stream for ``seconds``, stop, and return :meth:`frames`."""
+        self.clear()
+        self.start()
+        try:
+            time.sleep(seconds)
+        finally:
+            self.stop()
+        return self.frames()
+
+    def frames(self) -> dict[str, pd.DataFrame]:
+        """One DataFrame per sensor (short names, e.g. ``"accelerometer"``), sorted by time.
+
+        Sensors: ``t`` (seconds since that sensor's first reading), ``time_ns`` (the
+        phone's sensor clock), the values (``x``, ``y``, ``z`` for motion sensors),
+        and ``accuracy``. GPS: ``t``, ``time_ms`` (UTC, milliseconds) and the app's fields.
+        """
+        rows: dict[str, list[dict]] = defaultdict(list)
+        with self._lock:
+            messages = list(self.messages)
+        for m in messages:
+            name = _short(str(m.get("type", "")))
+            if name == "gps":
+                if "time" in m:
+                    rows["gps"].append({"time_ms": int(m["time"]),
+                                        **{k: v for k, v in m.items()
+                                           if k not in ("type", "time")}})
+                continue
+            values = m.get("values")
+            if "timestamp" not in m or not isinstance(values, list):
+                continue
+            axes = _AXES.get(name, [])
+            row = {"time_ns": int(m["timestamp"])}
+            for i, v in enumerate(values):
+                row[axes[i] if i < len(axes) else f"v{i}"] = v
+            if "accuracy" in m:
+                row["accuracy"] = m["accuracy"]
+            rows[name].append(row)
+        out = {}
+        for name, r in rows.items():
+            clock = "time_ms" if name == "gps" else "time_ns"
+            scale = 1e3 if name == "gps" else 1e9
+            df = pd.DataFrame(r).sort_values(clock).reset_index(drop=True)
+            df.insert(0, "t", (df[clock] - df[clock].iloc[0]) / scale)
             out[name] = df
         return out
