@@ -28,15 +28,18 @@ You need **Git**, **Miniforge** (which provides `conda`), and a GitHub account.
 
 ## 2. Get your repository
 
-1. Accept the GitHub Classroom invitation link from the course page. GitHub creates your own private copy of this repository.
-2. Copy it to your laptop (use your repository's address, shown on its GitHub page under *Code*):
+The course uses Classroom50 (https://classroom50.org) to give each student a private repository.
+
+1. Accept the e-mail invitation to the GitHub organisation `cp260-2027-perception`. (Opening the assignment link in step 2 also accepts it.)
+2. Open the assignment link from the course page, choose **Sign in with GitHub**, then **Accept assignment**. Classroom50 creates your repository, `cp260-2027-perception-coursework-<your-github-username>`, a private copy of this starter. Only you and the course staff can see it. You use this one repository for the whole course.
+3. Copy it to your laptop:
 
    ```bash
-   git clone https://github.com/cp260-2027-perception/<your-repository>.git
-   cd <your-repository>
+   git clone https://github.com/cp260-2027-perception/cp260-2027-perception-coursework-<your-github-username>.git
+   cd cp260-2027-perception-coursework-<your-github-username>
    ```
 
-   If Git asks you to sign in, run `gh auth login` after step 3 and choose *GitHub.com → HTTPS → Login with a web browser*.
+   If Git asks you to sign in, run `gh auth login` after section 3 and choose *GitHub.com → HTTPS → Login with a web browser*.
 
 ## 3. Create the course environment
 
@@ -121,14 +124,26 @@ pytest
 
 By the end of the course, `src/` should be a package someone else can install with `pip install git+https://github.com/...`, with a README that explains what it does.
 
-## Keeping the environment up to date
+## Getting course updates
 
-When the course adds a package, pull the change and update:
+Your repository is a copy of the course's starter repository, not linked to it, so `git pull` doesn't bring course changes. New labs come from the course page. When the course changes a starter file (a new package in `environment.yml`, or a fix to `src/perception_kit/phone.py`), the announcement names the files; copy them from the starter like this.
+
+Once, in your repository:
 
 ```bash
-git pull
-conda env update -f environment.yml --prune
+git remote add starter https://github.com/cp260-2027-perception/cp260-2027-starter.git
 ```
+
+Each time:
+
+```bash
+git fetch starter
+git checkout starter/main -- environment.yml          # the files the announcement names
+conda env update -f environment.yml --prune
+git commit -m "Course update: environment.yml"
+```
+
+This replaces those files with the course's version. Don't use it on files you have changed yourself.
 
 ## If the installation fails
 
