@@ -19,21 +19,27 @@ cells = [
 
 This notebook checks that your course environment works and that your laptop can get data from your phone. Run the cells in order (Shift+Enter). If a cell fails, the message says what to fix; if you're stuck, ask on the course page.
 """),
-    md("## 1. The environment"),
+    md("""
+## 1. The environment
+
+The first run can take a few minutes, while your computer reads the libraries from disk for the first time (OpenCV and Open3D are large). Each package is listed as it loads, with its time. Later runs take seconds.
+"""),
     code("""
 import importlib
 import sys
+import time
 
 print("Python", sys.version.split()[0], "at", sys.executable)
 ok = True
 for name in ["numpy", "scipy", "pandas", "matplotlib", "sklearn", "filterpy", "skimage",
              "cv2", "open3d", "requests", "jupyterlab_aita", "perception_kit"]:
+    t = time.perf_counter()
     try:
         mod = importlib.import_module(name)
-        print(f"  ok   {name:15} {getattr(mod, '__version__', '')}")
+        print(f"  ok   {name:15} {getattr(mod, '__version__', ''):12} {time.perf_counter() - t:5.1f} s", flush=True)
     except Exception as e:
         ok = False
-        print(f"  FAIL {name:15} {type(e).__name__}: {e}")
+        print(f"  FAIL {name:15} {type(e).__name__}: {e}", flush=True)
 
 if "cp260-2027" not in sys.executable:
     print("\\nThis kernel is not the cp260-2027 environment. Start JupyterLab from it:"

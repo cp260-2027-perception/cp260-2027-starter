@@ -88,7 +88,15 @@ The phone and laptop must be on the same network. If campus Wi-Fi doesn't let th
 
 ## 6. Saving your work
 
-Commit often, and push at the end of every session. Use the Git panel in JupyterLab (left sidebar), or:
+Your repository is already connected to GitHub: you cloned it in step 2, and the folder JupyterLab opens in is that repository. Work on the `main` branch; you don't need to create a branch.
+
+Commit often, and push at the end of every session. In JupyterLab's Git panel (the Git icon in the left sidebar):
+
+1. Under *Changed*, press **+** next to each file you want to save (or **+** on the *Changed* heading for all of them). They move to *Staged*.
+2. Type a short summary at the bottom, such as "Lab 1: filter the accelerometer signal", and press **Commit**.
+3. Press the **push** button (the cloud with an up arrow) at the top of the panel. The first push may ask you to sign in; if it fails, run `gh auth login` in a terminal once, then push again.
+
+The same from a terminal:
 
 ```bash
 git add labs/01-*.ipynb src/
