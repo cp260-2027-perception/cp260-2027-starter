@@ -29,18 +29,20 @@ You need **Git**, **Miniforge** (which provides `conda`), and a GitHub account.
 
 ## 2. Get your repository
 
-The course uses Classroom50 (https://classroom50.org) to give each student a private repository.
+AI-TA makes your own private copy of this starter in the course's GitHub organisation, `cp260-2027-perception`. Only you and the course staff can see it, and you use this one repository for the whole course.
 
-1. Accept the e-mail invitation to the GitHub organisation `cp260-2027-perception`. (Opening the assignment link in step 2 also accepts it.)
-2. Open the assignment link from the course page, choose **Sign in with GitHub**, then **Accept assignment**. Classroom50 creates your repository, `cp260-2027-perception-coursework-<your-github-username>`, a private copy of this starter. Only you and the course staff can see it. You use this one repository for the whole course.
-3. Copy it to your laptop:
+1. Open the course page on AI-TA. Under **Your repository**, press **Link GitHub** and approve, so AI-TA knows your GitHub username. (Make a free GitHub account at https://github.com first if you have none.)
+2. Press **Create my repository**. AI-TA makes `cp260-2027-<your-github-username>`, and GitHub e-mails you an invitation to it. Accept the invitation, from the e-mail or the link on the course page. Until you do, GitHub won't let you clone it.
+3. Copy it to your laptop. The course page shows the exact commands; they look like this:
 
    ```bash
-   git clone https://github.com/cp260-2027-perception/cp260-2027-perception-coursework-<your-github-username>.git
-   cd cp260-2027-perception-coursework-<your-github-username>
+   git clone https://github.com/cp260-2027-perception/cp260-2027-<your-github-username>.git
+   cd cp260-2027-<your-github-username>
    ```
 
    If Git asks you to sign in, run `gh auth login` after section 3 and choose *GitHub.com → HTTPS → Login with a web browser*.
+
+If you lose the invitation, the course page links to it, and **Send the invitation again** sends a new one.
 
 ## 3. Create the course environment
 
