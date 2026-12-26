@@ -47,6 +47,6 @@ dependencies:
   - pip:
       - opencv-python-headless>=4.10
       - open3d>=0.19,<0.21     # point clouds and 3D geometry
-      - jupyterlab-aita>=0.1.0  # the AI-TA tutor panel (right sidebar)
+      - jupyterlab-aita>=0.1.0  # the Kriyadhya tutor panel (right sidebar)
       - -e .                    # your own package, src/perception_kit
       - ./course-settings       # JupyterLab settings for the course (see the folder)

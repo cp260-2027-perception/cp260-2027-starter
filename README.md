@@ -29,10 +29,10 @@ You need **Git**, **Miniforge** (which provides `conda`), and a GitHub account.
 
 ## 2. Get your repository
 
-AI-TA makes your own private copy of this starter in the course's GitHub organisation, `cp260-2027-perception`. Only you and the course staff can see it, and you use this one repository for the whole course.
+Kriyadhya makes your own private copy of this starter in the course's GitHub organisation, `cp260-2027-perception`. Only you and the course staff can see it, and you use this one repository for the whole course.
 
-1. Open the course page on AI-TA. Under **Your repository**, press **Link GitHub** and approve, so AI-TA knows your GitHub username. (Make a free GitHub account at https://github.com first if you have none.)
-2. Press **Create my repository**. AI-TA makes `cp260-2027-<your-github-username>`, and GitHub e-mails you an invitation to it. Accept the invitation, from the e-mail or the link on the course page. Until you do, GitHub won't let you clone it.
+1. Open the course page on Kriyadhya. Under **Your repository**, press **Link GitHub** and approve, so Kriyadhya knows your GitHub username. (Make a free GitHub account at https://github.com first if you have none.)
+2. Press **Create my repository**. Kriyadhya makes `cp260-2027-<your-github-username>`, and GitHub e-mails you an invitation to it. Accept the invitation, from the e-mail or the link on the course page. Until you do, GitHub won't let you clone it.
 3. Copy it to your laptop. The course page shows the exact commands; they look like this:
 
    ```bash
@@ -40,7 +40,7 @@ AI-TA makes your own private copy of this starter in the course's GitHub organis
    cd cp260-2027-<your-github-username>
    ```
 
-   If Git asks you to sign in, run `gh auth login` after section 3 and choose *GitHub.com → HTTPS → Login with a web browser*.
+   If Git asks you to sign in, run `gh auth login` after section 3, choose *GitHub.com → HTTPS → Login with a web browser*, and answer **Yes** to *Authenticate Git with your GitHub credentials*. If you were already signed in to `gh`, run `gh auth setup-git` instead.
 
 If you lose the invitation, the course page links to it, and **Send the invitation again** sends a new one.
 
@@ -71,13 +71,13 @@ jupyter lab
 
 Open `labs/00-setup-check.ipynb` and run it. It checks the environment and gets data from your phone.
 
-## 4a. The AI-TA tutor
+## 4a. The Kriyadhya tutor
 
-The environment includes the AI-TA panel for JupyterLab. Download a lab notebook from the course page on AI-TA, put it in `labs/`, and open it. Then open the speech-bubble tab in the right sidebar.
+The environment includes the Kriyadhya panel for JupyterLab. Download a lab notebook from the course page on Kriyadhya, put it in `labs/`, and open it. Then open the speech-bubble tab in the right sidebar.
 
 1. **Sign in** once a day: press *Sign in* and approve the link, or paste the connect key from the assignment page.
 2. **Ask** about the question you are working on. The panel follows the cell you are in, and the tutor sees your current answer (unsaved edits too). It gives hints, not answers.
-3. **Submit** from the panel when you are done. Your answers go to the AI-TA server, which grades them; your grade and feedback appear in the panel once they are released. Submitting is the only way to hand in a lab: committing to GitHub (section 6) doesn't submit anything.
+3. **Submit** from the panel when you are done. Your answers go to the Kriyadhya server, which grades them; your grade and feedback appear in the panel once they are released. Submitting is the only way to hand in a lab: committing to GitHub (section 6) doesn't submit anything.
 
 If the panel says it needs a newer version: `conda activate cp260-2027`, then `pip install -U jupyterlab-aita`, and restart JupyterLab.
 
@@ -89,7 +89,7 @@ The labs also run in VS Code, if you prefer it to JupyterLab.
 2. *File → Open Folder…* and open your repository.
 3. Open a notebook, press **Select Kernel** (top right), choose *Python Environments*, then **cp260-2027**. If it isn't listed, run *Python: Select Interpreter* from the command palette (Ctrl+Shift+P, or Cmd+Shift+P on a Mac) and pick the `cp260-2027` environment.
 
-**The tutor.** The side panel from section 4a is for JupyterLab only. In VS Code, open the tutor inside the notebook instead: add a cell at the top of a lab you downloaded from AI-TA and run
+**The tutor.** The side panel from section 4a is for JupyterLab only. In VS Code, open the tutor inside the notebook instead: add a cell at the top of a lab you downloaded from Kriyadhya and run
 
 ```python
 import aita
@@ -118,7 +118,7 @@ The phone and laptop must be on the same network. If campus Wi-Fi doesn't let th
 
 Your repository is already connected to GitHub: you cloned it in step 2, and the folder JupyterLab opens in is that repository. Work on the `main` branch; you don't need to create a branch.
 
-**Committing is not submitting.** GitHub keeps your work safe and shows your progress; AI-TA grades only what you submit from its panel (section 4a). Do both: submit each lab from the panel by its deadline, and commit and push as you go.
+**Committing is not submitting.** GitHub keeps your work safe and shows your progress; Kriyadhya grades only what you submit from its panel (section 4a). Do both: submit each lab from the panel by its deadline, and commit and push as you go.
 
 Commit often, and push at the end of every session. In JupyterLab's Git panel (the Git icon in the left sidebar):
 
@@ -174,8 +174,9 @@ This replaces those files with the course's version. Don't use it on files you h
 ## If the installation fails
 
 - Read the last lines of the error and search for them; then ask on the course page, with the error text and your operating system.
-- If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub. It has the same environment and the AI-TA panel.
+- If your laptop is too slow or the install won't work, ask for an account on the course's shared JupyterHub. It has the same environment and the Kriyadhya panel.
 - `Found conflicts! Looking for incompatible packages` or `UnsatisfiableError`: the `conda` you are running is not Miniforge's, usually an older Anaconda or Miniconda. Run `conda info` and check two lines: *base environment* should be a `miniforge3` folder, and *platform* should be `osx-arm64` on an Apple-silicon Mac (M1 and later; `osx-64` there means an Intel conda running under Rosetta). If either is wrong, install Miniforge as in step 1, open a new terminal, and create the environment again. Your other conda can stay; the new terminal uses Miniforge.
 - `CondaValueError: prefix already exists`: the `cp260-2027` environment is already there, perhaps from an earlier attempt that stopped halfway. Bring it up to date instead: `conda env update -f environment.yml --prune`. To start from scratch, remove it first: `conda env remove -n cp260-2027`.
+- `git clone` or `git push` says *repository not found*, though you can open your repository on GitHub: Git is using a GitHub login your laptop saved earlier for another account (on a Mac, in the keychain). Run `gh auth setup-git`, then forget the old login with `printf "protocol=https\nhost=github.com\n\n" | git credential reject`, and try again.
 - If a notebook says *Kernel not found* or asks you to pick one, choose **CP260 (2027)**. If that isn't in the list, run the `ipykernel` line from step 3 again.
 - If you know Docker, the repository also has a `Dockerfile` with the same environment (see the comments at its top).
