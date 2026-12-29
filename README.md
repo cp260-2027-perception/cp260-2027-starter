@@ -21,11 +21,13 @@ You need **Git**, **Miniforge** (which provides `conda`), and a GitHub account.
 
 **macOS**
 1. Open Terminal and run `xcode-select --install` (this provides Git).
-2. Download the Miniforge installer for your Mac (Apple silicon or Intel) from https://conda-forge.org/download/ and run it with `bash Miniforge3-*.sh`. Close and reopen Terminal.
+2. Download the Miniforge installer for your Mac from https://conda-forge.org/download/ (**arm64** for Apple silicon, M1 and later; **x86_64** for Intel) and run it with `bash Miniforge3-*.sh`. Close and reopen Terminal.
 
 **Linux**
 1. Install Git with your package manager (`sudo apt install git` on Ubuntu).
 2. Download `Miniforge3-Linux-x86_64.sh` from https://conda-forge.org/download/, run it with `bash Miniforge3-*.sh`, and reopen the terminal. Ubuntu 22.04 or newer is needed for Open3D.
+
+**Check that you are using Miniforge.** Open a new terminal (Miniforge Prompt on Windows) and run `conda info`. *base environment* should be a `miniforge3` folder, and on an Apple-silicon Mac *platform* should be `osx-arm64`. If you already have Anaconda or Miniconda, Miniforge can sit beside it: just make sure `conda info` shows Miniforge's. Run the course's commands with no environment active (`conda deactivate` until no `(name)` shows at the start of the prompt).
 
 ## 2. Get your repository
 
