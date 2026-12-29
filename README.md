@@ -51,11 +51,13 @@ In the repository's folder:
 ```bash
 conda env create -f environment.yml
 conda activate cp260-2027
+pip install -e . ./course-settings
 python -m ipykernel install --user --name cp260-2027 --display-name "CP260 (2027)"
 nbstripout --install
 ```
 
 This takes 5–15 minutes and about 3 GB of disk.
+- The `pip install` line installs your own package (`src/perception_kit`, so labs can `import perception_kit`) and the course's JupyterLab settings.
 - The `ipykernel` line registers the environment as the **CP260 (2027)** kernel. Course notebooks ask for it by that name, so they run in this environment.
 - `nbstripout --install` keeps notebook outputs (plots, printed data) out of your commits, so your history stays readable.
 
@@ -152,7 +154,19 @@ By the end of the course, `src/` should be a package someone else can install wi
 
 ## Getting course updates
 
-Your repository is a copy of the course's starter repository, not linked to it, so `git pull` doesn't bring course changes. New labs come from the course page. When the course changes a starter file (a new package in `environment.yml`, or a fix to `src/perception_kit/phone.py`), the announcement names the files; copy them from the starter like this.
+Your repository is a copy of the course's starter repository, not linked to it. New labs come from the course in Kriyadhya.
+
+**New packages.** When the course environment changes, Kriyadhya updates `environment.yml` in your repository on GitHub. Bring it to your laptop and update the environment:
+
+```bash
+git pull
+conda activate cp260-2027
+conda env update -f environment.yml --prune
+```
+
+Don't edit `environment.yml` yourself: the course's version replaces it.
+
+**Other starter files.** When the course changes another starter file (a fix to `src/perception_kit/phone.py`, say), the announcement names the files; copy them from the starter like this.
 
 Once, in your repository:
 
@@ -164,9 +178,8 @@ Each time:
 
 ```bash
 git fetch starter
-git checkout starter/main -- environment.yml          # the files the announcement names
-conda env update -f environment.yml --prune
-git commit -m "Course update: environment.yml"
+git checkout starter/main -- src/perception_kit/phone.py    # the files the announcement names
+git commit -m "Course update: phone.py"
 ```
 
 This replaces those files with the course's version. Don't use it on files you have changed yourself.
